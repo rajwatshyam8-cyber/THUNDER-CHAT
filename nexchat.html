@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexChat</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0e1621;color:#fff;height:100vh;overflow:hidden;}
+:root{
+  --bg:#0e1621;--sidebar:#17212b;--input-bg:#242f3d;--accent:#5288c1;--accent-light:#6ab3f3;
+  --text:#ffffff;--muted:#708499;--msg-out:#2b5278;--msg-in:#182533;--hover:#202b36;
+  --border:#0d1823;--green:#4fae4e;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#2e3c4e;border-radius:4px;}
+
+/* AUTH */
+#auth-wrap{display:flex;align-items:center;justify-content:center;height:100vh;padding:1rem;}
+.auth-card{background:var(--sidebar);border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:400px;text-align:center;}
+.auth-logo{width:80px;height:80px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:36px;}
+.auth-title{font-size:24px;font-weight:700;margin-bottom:6px;}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:2rem;line-height:1.6;}
+.auth-btns{display:flex;flex-direction:column;gap:12px;}
+.btn-p{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s;width:100%;}
+.btn-p:hover{opacity:.85;}
+.btn-g{background:var(--input-bg);color:var(--text);border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:500;cursor:pointer;transition:background .15s;width:100%;}
+.btn-g:hover{background:#2e3c4e;}
+.field-label{font-size:13px;color:var(--muted);text-align:left;margin-bottom:4px;margin-top:12px;}
+.field{background:var(--input-bg);border:1.5px solid transparent;border-radius:10px;padding:12px 14px;width:100%;font-size:14px;color:var(--text);outline:none;transition:border-color .15s;}
+.field:focus{border-color:var(--accent);}
+.field::placeholder{color:var(--muted);}
+.back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:1.2rem;}
+.back-btn:hover{color:var(--text);}
+.err{color:#e53935;font-size:13px;margin-top:8px;min-height:18px;}
+
+/* MAIN LAYOUT */
+#main{display:none;height:100vh;flex-direction:row;}
+.sidebar{width:320px;min-width:320px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;}
+.s-head{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;color:#fff;}
+.s-name{font-weight:600;font-size:14px;}
+.s-status{font-size:12px;color:var(--green);}
+.s-menu{padding:10px 8px;border-bottom:1px solid var(--border);}
+.s-menu-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:4px 10px 8px;}
+.mbtn{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;cursor:pointer;border:none;background:none;color:var(--text);width:100%;text-align:left;}
+.mbtn:hover{background:var(--hover);}
+.mbtn i{font-size:20px;color:var(--accent-light);width:24px;}
+.mbtn-title{font-size:14px;font-weight:500;}
+.mbtn-sub{font-size:12px;color:var(--muted);}
+.rooms-list{flex:1;overflow-y:auto;padding:6px;}
+.room-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:background .15s;}
+.room-item:hover,.room-item.active{background:var(--hover);}
+.r-info{flex:1;min-width:0;}
+.r-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.r-last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.r-time{font-size:11px;color:var(--muted);}
+.empty-rooms{padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8;}
+
+/* CHAT */
+.chat-wrap{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;}
+.no-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:14px;}
+.no-chat i{font-size:56px;opacity:.3;}
+.no-chat p{font-size:15px;}
+.c-head{background:var(--sidebar);padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.c-name{font-weight:600;font-size:15px;}
+.c-sub{font-size:13px;color:var(--muted);}
+.c-actions{display:flex;gap:4px;margin-left:auto;}
+.ic-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:7px;border-radius:8px;font-size:20px;transition:color .15s,background .15s;}
+.ic-btn:hover{color:var(--text);background:var(--hover);}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:3px;background:var(--bg);}
+.msg-date{text-align:center;margin:10px 0;}
+.msg-date span{background:rgba(0,0,0,.3);color:var(--muted);font-size:12px;padding:4px 12px;border-radius:12px;}
+.mrow{display:flex;align-items:flex-end;gap:8px;margin:2px 0;}
+.mrow.out{flex-direction:row-reverse;}
+.mavatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;color:#fff;}
+.mbubble{max-width:68%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.55;word-break:break-word;}
+.mrow.in .mbubble{background:var(--msg-in);border-bottom-left-radius:4px;}
+.mrow.out .mbubble{background:var(--msg-out);border-bottom-right-radius:4px;}
+.msender{font-size:12px;font-weight:600;margin-bottom:3px;}
+.mtime{font-size:11px;color:var(--muted);text-align:right;margin-top:4px;display:flex;align-items:center;justify-content:flex-end;gap:3px;}
+.check{color:var(--accent-light);}
+.sys-msg{text-align:center;margin:8px 0;}
+.sys-msg span{background:rgba(0,0,0,.25);color:var(--muted);font-size:12px;padding:3px 10px;border-radius:10px;}
+.input-row{background:var(--sidebar);padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.msg-field{flex:1;background:var(--input-bg);border:none;border-radius:22px;padding:10px 16px;font-size:14px;color:var(--text);outline:none;}
+.msg-field::placeholder{color:var(--muted);}
+.send-btn{background:var(--accent);border:none;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px;flex-shrink:0;transition:opacity .15s;}
+.send-btn:hover{opacity:.85;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:999;}
+.overlay.show{display:flex;}
+.modal{background:var(--sidebar);border-radius:18px;padding:2rem;width:360px;max-width:95vw;}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:6px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
+.key-box{background:var(--input-bg);border-radius:12px;padding:18px;text-align:center;font-size:28px;font-weight:800;letter-spacing:8px;color:var(--accent-light);margin-bottom:1.5rem;font-family:monospace;cursor:pointer;position:relative;}
+.key-copied{position:absolute;top:4px;right:8px;font-size:11px;color:var(--green);font-family:sans-serif;font-weight:500;letter-spacing:0;opacity:0;transition:opacity .3s;}
+.mbtns{display:flex;gap:10px;}
+.mbtns .btn-p,.mbtns .btn-g{padding:12px;}
+.code-wrap{display:flex;gap:8px;justify-content:center;margin-bottom:1rem;}
+.ci{width:46px;height:56px;background:var(--input-bg);border:2px solid transparent;border-radius:10px;text-align:center;font-size:22px;font-weight:700;color:var(--text);outline:none;transition:border-color .15s;}
+.ci:focus{border-color:var(--accent);}
+.type-badge{display:inline-flex;align-items:center;gap:6px;background:var(--input-bg);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--muted);margin-bottom:1rem;}
+.type-badge i{font-size:15px;color:var(--accent-light);}
+.join-err{color:#e53935;font-size:13px;margin-bottom:10px;min-height:16px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e2d3d;color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s,transform .3s;z-index:9999;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-wrap">
+  <div id="auth-home" class="auth-card">
+    <div class="auth-logo"><i class="ti ti-brand-telegram"></i></div>
+    <div class="auth-title">NexChat</div>
+    <div class="auth-sub">Private messaging with secure room keys.<br>No account needed to get started.</div>
+    <div class="auth-btns">
+      <button class="btn-p" onclick="showLoginForm()"><i class="ti ti-login" style="margin-right:8px;"></i>Login</button>
+      <button class="btn-g" onclick="loginGuest()"><i class="ti ti-ghost" style="margin-right:8px;"></i>Continue as Guest</button>
+    </div>
+  </div>
+  <div id="auth-login" class="auth-card" style="display:none;">
+    <button class="back-btn" onclick="showAuthHome()"><i class="ti ti-arrow-left"></i> Back</button>
+    <div class="auth-title" style="text-align:left;">Welcome back</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:1.2rem;text-align:left;">Sign in to your account</div>
+    <div class="field-label">Username</div>
+    <input class="field" id="li-user" placeholder="Enter username" />
+    <div class="field-label">Password</div>
+    <input class="field" id="li-pass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <div class="err" id="li-err"></div>
+    <button class="btn-p" style="margin-top:8px;" onclick="doLogin()">Sign in</button>
+    <div style="margin-top:14px;font-size:13px;color:var(--muted);">No account? <span style="color:var(--accent-light);cursor:pointer;" onclick="loginGuest()">Continue as Guest</span></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main">
+  <div class="sidebar">
+    <div class="s-head">
+      <div class="avatar" id="u-av" style="width:40px;height:40px;font-size:15px;"></div>
+      <div>
+        <div class="s-name" id="u-name"></div>
+        <div class="s-status">● online</div>
+      </div>
+      <button class="ic-btn" style="margin-left:auto;" title="Logout" onclick="logout()"><i class="ti ti-logout"></i></button>
+    </div>
+    <div class="s-menu">
+      <div class="s-menu-label">Create or Join</div>
+      <button class="mbtn" onclick="openModal('private')">
+        <i class="ti ti-lock"></i>
+        <div><div class="mbtn-title">Private Room</div><div class="mbtn-sub">1-to-1 with a 6-digit key</div></div>
+      </button>
+      <button class="mbtn" onclick="openModal('group')">
+        <i class="ti ti-users"></i>
+        <div><div class="mbtn-title">Group Room</div><div class="mbtn-sub">Invite many with a key</div></div>
+      </button>
+      <button class="mbtn" onclick="openModal('join')">
+        <i class="ti ti-key"></i>
+        <div><div class="mbtn-title">Join with Key</div><div class="mbtn-sub">Enter a 6-digit key</div></div>
+      </button>
+    </div>
+    <div class="rooms-list" id="rooms-list"></div>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="no-chat" id="no-chat">
+      <i class="ti ti-messages"></i>
+      <p>Select a room or create one</p>
+    </div>
+    <div id="chat-view" style="display:none;flex-direction:column;height:100%;flex:1;">
+      <div class="c-head">
+        <div class="avatar" id="c-av" style="width:42px;height:42px;font-size:15px;"></div>
+        <div>
+          <div class="c-name" id="c-name"></div>
+          <div class="c-sub" id="c-sub"></div>
+        </div>
+        <div class="c-actions">
+          <button class="ic-btn" title="Copy key" onclick="copyKey()"><i class="ti ti-copy" id="copy-icon"></i></button>
+          <button class="ic-btn" title="Room info" onclick="showRoomInfo()"><i class="ti ti-info-circle"></i></button>
+          <button class="ic-btn" title="Leave room" onclick="leaveRoom()"><i class="ti ti-door-exit"></i></button>
+        </div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="input-row">
+        <button class="ic-btn"><i class="ti ti-mood-smile"></i></button>
+        <input class="msg-field" id="msg-field" placeholder="Write a message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"/>
+        <button class="send-btn" onclick="sendMsg()"><i class="ti ti-send"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<!-- ROOM INFO MODAL -->
+<div class="overlay" id="info-overlay" onclick="if(event.target===this)closeInfo()">
+  <div class="modal" id="info-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let me = null;
+let rooms = {};
+let activeKey = null;
+const COLORS = ['#5288c1','#4fae4e','#e5793b','#e53935','#9c27b0','#00897b','#c2185b','#1976d2','#f57c00','#0288d1'];
+
+function rndColor(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%COLORS.length;return COLORS[h];}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function genKey(){return Math.floor(100000+Math.random()*900000).toString();}
+function ts(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function dateStr(){return new Date().toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'});}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// AUTH
+function showAuthHome(){
+  document.getElementById('auth-home').style.display='';
+  document.getElementById('auth-login').style.display='none';
+  document.getElementById('li-err').textContent='';
+}
+function showLoginForm(){
+  document.getElementById('auth-home').style.display='none';
+  document.getElementById('auth-login').style.display='';
+  setTimeout(()=>document.getElementById('li-user').focus(),50);
+}
+function doLogin(){
+  const u=document.getElementById('li-user').value.trim();
+  if(!u){document.getElementById('li-err').textContent='Please enter a username.';return;}
+  startApp(u,false);
+}
+function loginGuest(){
+  startApp('Guest'+Math.floor(1000+Math.random()*9000),true);
+}
+function logout(){
+  me=null;rooms={};activeKey=null;
+  document.getElementById('auth-wrap').style.display='flex';
+  document.getElementById('main').style.display='none';
+  showAuthHome();
+}
+function startApp(name,guest){
+  me={name,guest,color:rndColor(name)};
+  const av=document.getElementById('u-av');
+  av.textContent=initials(name);av.style.background=me.color;
+  document.getElementById('u-name').textContent=name+(guest?' (Guest)':'');
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('main').style.display='flex';
+  renderSidebar();
+}
+
+// MODAL
+function openModal(type){
+  const body=document.getElementById('modal-body');
+  const overlay=document.getElementById('overlay');
+  if(type==='private'||type==='group'){
+    const key=genKey();
+    const icon=type==='private'?'ti-lock':'ti-users';
+    const label=type==='private'?'Private Room':'Group Room';
+    body.innerHTML=`
+      <div class="type-badge"><i class="ti ${icon}"></i>${label}</div>
+      <div class="modal-title">Your room key</div>
+      <div class="modal-sub">Share this 6-digit key with ${type==='private'?'the person you want to chat with':'everyone you want in the group'}. Only people with this key can join.</div>
+      <div class="key-box" onclick="copyKeyModal('${key}',this)" title="Click to copy">
+        ${key}
+        <span class="key-copied" id="kc">Copied!</span>
+      </div>
+      <div class="mbtns">
+        <button class="btn-g" onclick="closeModal()">Cancel</button>
+        <button class="btn-p" onclick="createRoom('${key}','${type}')">Create room</button>
+      </div>`;
+  } else {
+    body.innerHTML=`
+      <div class="type-badge"><i class="ti ti-key"></i>Join a Room</div>
+      <div class="modal-title">Enter room key</div>
+      <div class="modal-sub">Enter the 6-digit key you received to join an existing room.</div>
+      <div class="code-wrap">
+        ${[0,1,2,3,4,5].map(i=>`<input class="ci" id="ci${i}" maxlength="1" oninput="nxtCI(${i},this)" onkeydown="prvCI(${i},event)" />`).join('')}
+      </div>
+      <div class="join-err" id="jerr"></div>
+      <div class="mbtns">
+        <button class="btn-g" onclick="closeModal()">Cancel</button>
+        <button class="btn-p" onclick="doJoin()">Join</button>
+      </div>`;
+    setTimeout(()=>{const el=document.getElementById('ci0');if(el)el.focus();},50);
+  }
+  overlay.classList.add('show');
+}
+function copyKeyModal(key,el){
+  navigator.clipboard&&navigator.clipboard.writeText(key);
+  const kc=document.getElementById('kc');
+  if(kc){kc.style.opacity='1';setTimeout(()=>kc.style.opacity='0',1500);}
+}
+function closeModal(){document.getElementById('overlay').classList.remove('show');}
+function nxtCI(i,el){el.value=el.value.replace(/\D/,'');if(el.value&&i<5)document.getElementById('ci'+(i+1)).focus();}
+function prvCI(i,ev){if(ev.key==='Backspace'&&!ev.target.value&&i>0)document.getElementById('ci'+(i-1)).focus();}
+function doJoin(){
+  let key='';for(let i=0;i<6;i++){const el=document.getElementById('ci'+i);if(el)key+=el.value;}
+  if(key.length<6){document.getElementById('jerr').textContent='Please enter all 6 digits.';return;}
+  if(!rooms[key]){document.getElementById('jerr').textContent='Room not found. Check the key and try again.';return;}
+  if(rooms[key].members.has(me.name)){closeModal();openRoom(key);return;}
+  rooms[key].members.set(me.name,me.color);
+  rooms[key].messages.push({sys:true,text:`${me.name} joined the room`,time:ts()});
+  closeModal();renderSidebar();openRoom(key);
+}
+function createRoom(key,type){
+  rooms[key]={
+    key,type,
+    name:type==='private'?'Private '+key:'Group '+key,
+    messages:[{sys:true,text:`Room created • Key: ${key}`,time:ts()}],
+    members:new Map([[me.name,me.color]]),
+    created:dateStr()
+  };
+  closeModal();renderSidebar();openRoom(key);
+}
+
+// SIDEBAR
+function renderSidebar(){
+  const list=document.getElementById('rooms-list');
+  const keys=Object.keys(rooms);
+  if(!keys.length){
+    list.innerHTML='<div class="empty-rooms"><i class="ti ti-door-enter" style="font-size:32px;opacity:.3;display:block;margin-bottom:8px;"></i>No rooms yet.<br>Create or join one above.</div>';
+    return;
+  }
+  list.innerHTML=keys.map(k=>{
+    const r=rooms[k];
+    const last=r.messages.length?r.messages[r.messages.length-1]:null;
+    const icon=r.type==='private'?'ti-lock':'ti-users';
+    const bg=rndColor(k);
+    const lastText=last?(last.sys?last.text:(last.sender===me.name?'You: ':last.sender+': ')+last.text):'';
+    return `<div class="room-item${activeKey===k?' active':''}" onclick="openRoom('${k}')">
+      <div class="avatar" style="width:46px;height:46px;font-size:16px;background:${bg};">
+        <i class="ti ${icon}"></i>
+      </div>
+      <div class="r-info">
+        <div class="r-name">${r.name}</div>
+        <div class="r-last">${lastText}</div>
+      </div>
+      <div class="r-time">${last?last.time:''}</div>
+    </div>`;
+  }).join('');
+}
+
+// CHAT
+function openRoom(key){
+  activeKey=key;
+  const r=rooms[key];
+  if(!r.members.has(me.name)) r.members.set(me.name,me.color);
+  document.getElementById('no-chat').style.display='none';
+  const cv=document.getElementById('chat-view');
+  cv.style.display='flex';
+  const bg=rndColor(key);
+  const av=document.getElementById('c-av');
+  av.style.background=bg;
+  av.innerHTML=`<i class="ti ${r.type==='private'?'ti-lock':'ti-users'}" style="font-size:18px;"></i>`;
+  document.getElementById('c-name').textContent=r.name;
+  document.getElementById('c-sub').textContent=`Key: ${key} · ${r.type==='private'?'Private':'Group'} · ${r.members.size} member${r.members.size!==1?'s':''}`;
+  renderMsgs();
+  renderSidebar();
+  document.getElementById('msg-field').focus();
+}
+function renderMsgs(){
+  const area=document.getElementById('msgs');
+  const r=rooms[activeKey];
+  if(!r){return;}
+  area.innerHTML=`<div class="msg-date"><span>${r.created||dateStr()}</span></div>`+
+  r.messages.map(m=>{
+    if(m.sys) return `<div class="sys-msg"><span>${m.text}</span></div>`;
+    const out=m.sender===me.name;
+    const bg=rndColor(m.sender);
+    return `<div class="mrow ${out?'out':'in'}">
+      ${!out?`<div class="mavatar" style="background:${bg};">${initials(m.sender)}</div>`:''}
+      <div class="mbubble">
+        ${!out&&r.type==='group'?`<div class="msender" style="color:${bg};">${m.sender}</div>`:''}
+        <div>${escHtml(m.text)}</div>
+        <div class="mtime">${m.time}${out?'<i class="ti ti-checks check" style="font-size:13px;"></i>':''}</div>
+      </div>
+    </div>`;
+  }).join('');
+  area.scrollTop=area.scrollHeight;
+}
+function escHtml(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function sendMsg(){
+  const field=document.getElementById('msg-field');
+  const text=field.value.trim();
+  if(!text||!activeKey)return;
+  rooms[activeKey].messages.push({sender:me.name,text,time:ts()});
+  field.value='';
+  renderMsgs();
+  renderSidebar();
+  simulateReply();
+}
+function simulateReply(){
+  const r=rooms[activeKey];
+  if(!r||r.type==='private')return;
+  const bots=['Alex','Sam','Jordan','Taylor','Morgan'];
+  const replies=['Got it! 👍','Makes sense!','Interesting!','Agreed.','Nice one!','Let me think...','Sure!','Yeah totally!','Can you clarify?','Love this!','On it!','👀','Hmm, okay.','That works for me!'];
+  if(Math.random()<0.6){
+    setTimeout(()=>{
+      if(!rooms[activeKey])return;
+      const bot=bots[Math.floor(Math.random()*bots.length)];
+      rooms[activeKey].messages.push({sender:bot,text:replies[Math.floor(Math.random()*replies.length)],time:ts()});
+      if(!rooms[activeKey].members.has(bot)) rooms[activeKey].members.set(bot,rndColor(bot));
+      renderMsgs();renderSidebar();
+    },1000+Math.random()*1500);
+  }
+}
+function copyKey(){
+  if(!activeKey)return;
+  navigator.clipboard&&navigator.clipboard.writeText(activeKey);
+  const ic=document.getElementById('copy-icon');
+  ic.className='ti ti-check';
+  toast('Room key copied!');
+  setTimeout(()=>ic.className='ti ti-copy',1500);
+}
+function leaveRoom(){
+  if(!activeKey)return;
+  const r=rooms[activeKey];
+  r.messages.push({sys:true,text:`${me.name} left the room`,time:ts()});
+  r.members.delete(me.name);
+  if(r.members.size===0) delete rooms[activeKey];
+  activeKey=null;
+  document.getElementById('no-chat').style.display='flex';
+  document.getElementById('chat-view').style.display='none';
+  renderSidebar();
+}
+function showRoomInfo(){
+  if(!activeKey)return;
+  const r=rooms[activeKey];
+  const body=document.getElementById('info-body');
+  const members=[...r.members.entries()].map(([name,color])=>
+    `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <div class="avatar" style="width:34px;height:34px;font-size:12px;background:${color};">${initials(name)}</div>
+      <div style="font-size:14px;">${name}${name===me.name?' <span style="font-size:12px;color:var(--muted);">(you)</span>':''}</div>
+    </div>`).join('');
+  body.innerHTML=`
+    <div class="modal-title" style="margin-bottom:4px;">${r.name}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:1.2rem;">${r.type==='private'?'Private Room':'Group Room'} · Created ${r.created}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Key</div>
+    <div class="key-box" style="font-size:20px;letter-spacing:6px;margin-bottom:1.2rem;" onclick="copyKeyModal('${activeKey}',this)">${activeKey}<span class="key-copied" id="kc">Copied!</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Members (${r.members.size})</div>
+    <div style="max-height:200px;overflow-y:auto;">${members}</div>
+    <button class="btn-g" style="margin-top:1.2rem;" onclick="closeInfo()">Close</button>`;
+  document.getElementById('info-overlay').classList.add('show');
+}
+function closeInfo(){document.getElementById('info-overlay').classList.remove('show');}
+</script>
+</body>
+</html>
